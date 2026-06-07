@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FirstClub — Retention Model</title>
+<style>
+  :root{
+    --dark:#12332A; --mid:#1E5B4F; --gold:#C2A14D; --ink:#1A2421;
+    --mute:#6B7B75; --surface:#F2F4F3; --line:#DDE3E0; --white:#fff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:#fff;line-height:1.55;font-size:15px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px 60px}
+  header{background:var(--dark);color:#fff;padding:34px 0 30px;margin-bottom:30px;border-bottom:5px solid var(--gold)}
+  header .wrap{padding-bottom:0}
+  .kick{color:var(--gold);font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:8px}
+  h1{font-size:30px;font-weight:700;letter-spacing:.3px;margin-bottom:8px}
+  .sub{color:#CFE0D8;font-size:15.5px;max-width:760px}
+  .by{margin-top:16px;font-size:13px;color:#9FB8AE}
+  .by b{color:#fff;font-weight:600}
+  .badge{display:inline-block;background:rgba(194,161,77,.18);color:var(--gold);border:1px solid var(--gold);
+    border-radius:20px;padding:3px 12px;font-size:11.5px;font-weight:600;letter-spacing:.4px;margin-top:14px}
+  h2{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:var(--mid);font-weight:700;
+    border-left:3px solid var(--gold);padding-left:10px;margin:38px 0 14px}
+  h3{font-size:18px;color:var(--dark);font-weight:700;margin-bottom:6px}
+  p{margin-bottom:10px}
+  .lead{font-weight:700;color:var(--dark)}
+  .northstar{background:var(--dark);color:#fff;border-radius:10px;padding:18px 22px;margin:6px 0 4px}
+  .northstar .l{color:var(--gold);font-weight:700;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:4px}
+  .northstar .m{font-size:18px;font-weight:600}
+  .northstar .m span{color:#9FB8AE;font-weight:400;font-size:14.5px}
+
+  .grid{display:grid;grid-template-columns:340px 1fr;gap:22px;align-items:start}
+  .panel{background:var(--surface);border-radius:12px;padding:20px}
+  .panel h4{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--mute);margin-bottom:14px;font-weight:700}
+  .lever{margin-bottom:18px}
+  .lever .row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px}
+  .lever .name{font-weight:600;font-size:14px;color:var(--ink)}
+  .lever .val{font-weight:700;color:var(--mid);font-size:15px}
+  input[type=range]{width:100%;accent-color:var(--mid);height:5px}
+  .hint{font-size:11.5px;color:var(--mute);margin-top:3px}
+
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 14px 12px}
+  .card .lab{font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;min-height:28px}
+  .card .num{font-size:24px;font-weight:700;color:var(--dark);line-height:1.1}
+  .card .delta{font-size:12px;font-weight:600;margin-top:4px}
+  .up{color:#1E7A4F}
+  .flat{color:var(--mute)}
+  .hero{grid-column:span 3;background:var(--dark);color:#fff;border:none;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+  .hero .lab{color:var(--gold);min-height:auto}
+  .hero .num{color:#fff;font-size:30px}
+  .hero .side{text-align:right}
+  .hero .side .big{font-size:30px;font-weight:700;color:var(--gold)}
+  .hero .side .cap{font-size:12px;color:#9FB8AE}
+
+  canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:10px;margin-top:4px}
+  .legend{display:flex;gap:18px;font-size:12.5px;color:var(--mute);margin-top:8px}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:middle}
+
+  details{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:0 14px}
+  summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--mid);padding:12px 0}
+  .assum{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;padding:4px 0 14px}
+  .assum label{font-size:12.5px;color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .assum input{width:78px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;font-size:13px;text-align:right}
+
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:6px}
+  .step{background:var(--surface);border-radius:10px;padding:16px}
+  .step .n{width:26px;height:26px;border-radius:50%;background:var(--dark);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;margin-bottom:8px}
+  .step b{display:block;color:var(--dark);margin-bottom:4px;font-size:14.5px}
+  .step span{font-size:13px;color:var(--mute)}
+
+  pre{background:var(--dark);color:#E8EFEB;border-radius:10px;padding:16px 18px;overflow-x:auto;font-size:12.5px;
+    line-height:1.6;font-family:"SF Mono",Menlo,Consolas,monospace;margin:8px 0 16px}
+  pre .c{color:#9FB8AE}
+  pre .k{color:var(--gold)}
+  .q-why{font-size:13.5px;color:var(--mute);margin:-2px 0 10px}
+  ul.clean{list-style:none}
+  ul.clean li{position:relative;padding-left:18px;margin-bottom:7px}
+  ul.clean li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;background:var(--gold);border-radius:50%}
+  footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mute)}
+  footer b{color:var(--ink)}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}.hero{grid-column:span 2}.steps{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="kick">FirstClub · Retention Model</div>
+    <h1>If retention is the priority, here&rsquo;s how I&rsquo;d measure it &mdash; and size the opportunity.</h1>
+    <div class="sub">A simple model of where retention value sits at FirstClub, and what moving the
+      subscription &amp; auto-replenishment levers could be worth. The figures are illustrative &mdash; please
+      push on them.</div>
+    <div class="badge">Illustrative model · every assumption is editable below</div>
+    <div class="by"><b>Aditya Mathur</b> &nbsp;·&nbsp; adityamathur2004@gmail.com &nbsp;·&nbsp; ex-Stripe</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <p>Retention is hard to move without measuring it well first. So rather than jump straight to features, this lays
+    out the measurement frame I&rsquo;d want in place, the lever math behind it, and the queries I&rsquo;d run against
+    real data early on. <span class="lead">The numbers below are illustrative &mdash; the approach is what
+    matters, not the figures.</span></p>
+
+  <h2>1 · The metric I&rsquo;d anchor on</h2>
+  <div class="northstar">
+    <div class="l">North Star</div>
+    <div class="m">Subscription-adjusted repeat rate
+      <span>&mdash; % of a cohort still ordering in month N, split by subscriber vs one-time. It ties the metric
+      you already report (~60% repeat) directly to the lever you control (subscriptions).</span></div>
+  </div>
+  <p class="q-why">Why not just &ldquo;repeat rate&rdquo;? A single blended number can hide what matters most:
+    subscribers and one-time buyers tend to retain on very different curves, and the gap between those two curves is
+    where most retention work actually happens.</p>
+
+  <h2>2 · The opportunity sizer &mdash; move the levers</h2>
+  <div class="grid">
+    <div class="panel">
+      <h4>Retention levers</h4>
+
+      <div class="lever">
+        <div class="row"><span class="name">Subscriber share</span><span class="val" id="vS">40%</span></div>
+        <input type="range" id="s" min="0" max="60" value="40">
+        <div class="hint">% of buyers on a subscription (Subscribe tab / Mornings)</div>
+      </div>
+
+      <div class="lever">
+        <div class="row"><span class="name">Autopilot top-up adoption</span><span class="val" id="vA">30%</span></div>
+        <input type="range" id="a" min="0" max="50" value="30">
+        <div class="hint">% of non-subscribers using habit-triggered reorder</div>
+      </div>
+
+      <div class="lever">
+        <div class="row"><span class="name">Churn reduction</span><span class="val" id="vC">15%</span></div>
+        <input type="range" id="c" min="0" max="30" value="15">
+        <div class="hint">relative cut in monthly drop-off from better onboarding</div>
+      </div>
+
+      <details>
+        <summary>Edit my assumptions &rarr; the logic holds for yours</summary>
+        <div class="assum">
+          <label>Non-sub retention <input type="number" id="rBase" value="45" step="1">%</label>
+          <label>Subscriber retention <input type="number" id="rSub" value="80" step="1">%</label>
+          <label>Non-sub orders/mo <input type="number" id="fBase" value="2.5" step="0.1"></label>
+          <label>Sub orders/mo <input type="number" id="fSub" value="5" step="0.1"></label>
+          <label>Top-up extra orders <input type="number" id="dF" value="1" step="0.1"></label>
+          <label>AOV (&#8377;) <input type="number" id="AOV" value="1050" step="50"></label>
+          <label>Gross margin <input type="number" id="margin" value="25" step="1">%</label>
+          <label>New custs/mo <input type="number" id="N" value="50000" step="1000"></label>
+        </div>
+      </details>
+    </div>
+
+    <div>
+      <div class="cards">
+        <div class="card hero">
+          <div>
+            <div class="lab">12-month value of one monthly cohort</div>
+            <div class="num" id="cohort">&#8377;55.1 Cr</div>
+          </div>
+          <div class="side">
+            <div class="big" id="cohortDelta">+&#8377;24.8 Cr</div>
+            <div class="cap">vs baseline today</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="lab">Blended monthly retention</div>
+          <div class="num" id="ret">65.2%</div>
+          <div class="delta up" id="retD">+14.9 pts</div>
+        </div>
+        <div class="card">
+          <div class="lab">Avg customer lifetime</div>
+          <div class="num" id="life">2.9 mo</div>
+          <div class="delta up" id="lifeD">+0.9 mo</div>
+        </div>
+        <div class="card">
+          <div class="lab">LTV (contribution / customer)</div>
+          <div class="num" id="ltv">&#8377;2,756</div>
+          <div class="delta up" id="ltvD">+&#8377;1,239</div>
+        </div>
+        <div class="card">
+          <div class="lab">12-mo orders / customer</div>
+          <div class="num" id="orders">10.5</div>
+          <div class="delta up" id="ordersD">+4.7</div>
+        </div>
+        <div class="card">
+          <div class="lab">Lifetime orders uplift</div>
+          <div class="num" id="uplift">+82%</div>
+          <div class="delta flat">vs today</div>
+        </div>
+      </div>
+
+      <canvas id="chart" width="700" height="240" aria-label="Retention decay curve, baseline vs scenario"></canvas>
+      <div class="legend">
+        <span><i style="background:#B9C6C0"></i>Baseline today</span>
+        <span><i style="background:#1E5B4F"></i>With levers moved</span>
+        <span style="margin-left:auto">cohort still active, month 0&ndash;12</span>
+      </div>
+    </div>
+  </div>
+
+  <h2>3 · What I&rsquo;d build to move it &mdash; &ldquo;Autopilot&rdquo;</h2>
+  <p>From the outside, FirstClub looks like it has two real strengths that mostly run separately: a
+    <span class="lead">habit engine</span> (Subscribe, Your usuals) and a <span class="lead">trust engine</span>
+    (curation, 200+ banned ingredients, 60% private label). Right now the customer drives both manually. The idea
+    behind Autopilot is to let the curated catalogue do more of that work for them &mdash; starting narrow, and
+    earning the right to automate.</p>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><b>Smart top-up (v1)</b><span>For anyone with 3+ repeats of a staple,
+      a one-tap basket timed to predicted run-out. Ship in weeks. Measure adoption + reorder lift.</span></div>
+    <div class="step"><div class="n">2</div><b>Proactive upgrade</b><span>The basket improves itself: &ldquo;swapped
+      to our cleaner exclusive, same price.&rdquo; This is the part a speed-first competitor would struggle to copy
+      &mdash; it needs a curated catalogue.</span></div>
+    <div class="step"><div class="n">3</div><b>Household Autopilot</b><span>Set your household once; the recurring
+      basket builds, predicts, and upgrades itself. Approve by exception. Subscription-grade retention on the whole
+      basket.</span></div>
+  </div>
+
+  <h2>4 · What I&rsquo;d validate on Day 1 (the real work)</h2>
+  <p>Every number above is a guess until it meets your data. These are the first queries I&rsquo;d run &mdash;
+    starting with the one question that decides the whole roadmap:</p>
+
+  <p class="lead" style="margin-bottom:2px">Q1. Is the problem activation (people don&rsquo;t start) or retention (they lapse)?</p>
+  <pre><span class="c">-- Subscriber vs one-time retention curve by signup cohort</span>
+<span class="k">SELECT</span> date_trunc('month', first_order_at) <span class="k">AS</span> cohort,
+       is_subscriber,
+       months_since_first,
+       count(<span class="k">DISTINCT</span> user_id) <span class="k">AS</span> active_users
+<span class="k">FROM</span> user_monthly_activity
+<span class="k">GROUP BY</span> 1, 2, 3
+<span class="k">ORDER BY</span> 1, 2, 3;</pre>
+
+  <p class="lead" style="margin-bottom:2px">Q2. Where exactly do first-time buyers drop before their first subscription?</p>
+  <pre><span class="c">-- Funnel: first order -> 2nd order -> first subscription</span>
+<span class="k">SELECT</span> count(*) <span class="k">FILTER</span> (<span class="k">WHERE</span> orders &gt;= 1) <span class="k">AS</span> bought_once,
+       count(*) <span class="k">FILTER</span> (<span class="k">WHERE</span> orders &gt;= 2) <span class="k">AS</span> bought_twice,
+       count(*) <span class="k">FILTER</span> (<span class="k">WHERE</span> subscriptions &gt;= 1) <span class="k">AS</span> subscribed
+<span class="k">FROM</span> user_lifetime_stats
+<span class="k">WHERE</span> first_order_at &gt;= now() - interval '90 days';</pre>
+
+  <p class="lead" style="margin-bottom:2px">Q3. Which SKUs are repeat-bought enough to be Autopilot candidates?</p>
+  <pre><span class="c">-- Staples bought 3+ times by the same user = top-up targets</span>
+<span class="k">SELECT</span> sku_id, category,
+       count(<span class="k">DISTINCT</span> user_id)                       <span class="k">AS</span> repeat_buyers,
+       avg(order_count)                                  <span class="k">AS</span> avg_repeats,
+       avg(days_between_orders)                          <span class="k">AS</span> avg_cadence_days
+<span class="k">FROM</span> user_sku_purchase_stats
+<span class="k">WHERE</span> order_count &gt;= 3
+<span class="k">GROUP BY</span> 1, 2
+<span class="k">ORDER BY</span> repeat_buyers <span class="k">DESC</span>
+<span class="k">LIMIT</span> 50;</pre>
+
+  <ul class="clean">
+    <li>If Q1 shows one-time buyers lapsing fast &rarr; the work is <b>activation into the habit loop</b>.</li>
+    <li>If Q1 shows subscribers retaining but few people subscribing &rarr; the work is <b>subscription conversion</b> (Autopilot v1).</li>
+    <li>Q3 tells me whether Autopilot has enough predictable-cadence SKUs to even work &mdash; before a line of product code.</li>
+  </ul>
+
+  <footer>
+    <b>Note on the numbers:</b> AOV (~&#8377;1,050) and repeat rate (~60%) are from FirstClub&rsquo;s public funding
+    coverage; retention rates, frequency, margin and cohort size are illustrative assumptions, all editable above.
+    The purpose is to show the reasoning and the levers &mdash; not to claim I know your numbers. Replacing these
+    guesses with real data is exactly the Day-1 work.
+    <br><br><b>Aditya Mathur</b> · adityamathur2004@gmail.com
+  </footer>
+</div>
+
+<script>
+(function(){
+  var ids=['s','a','c','rBase','rSub','fBase','fSub','dF','AOV','margin','N'];
+  var el={}; ids.forEach(function(i){el[i]=document.getElementById(i);});
+  function num(id){return parseFloat(el[id].value)||0;}
+
+  function compute(s,a,churn,P){
+    var rBlend=(1-s)*P.rBase+s*P.rSub;
+    var rEff=1-(1-rBlend)*(1-churn);
+    var fBlend=(1-s)*P.fBase+s*P.fSub+(1-s)*a*P.dF;
+    var L=1/(1-rEff);
+    var orders=fBlend*(1-Math.pow(rEff,12))/(1-rEff);
+    var ltv=orders*P.AOV*P.margin;
+    var cohort=orders*P.AOV*P.N;
+    return {rEff:rEff,L:L,orders:orders,ltv:ltv,cohort:cohort,rBlend:rBlend,fBlend:fBlend};
+  }
+  function P(){return {rBase:num('rBase')/100,rSub:num('rSub')/100,fBase:num('fBase'),
+    fSub:num('fSub'),dF:num('dF'),AOV:num('AOV'),margin:num('margin')/100,N:num('N')};}
+
+  function cr(x){return '₹'+(x/1e7).toFixed(1)+' Cr';}
+  function rupee(x){return '₹'+Math.round(x).toLocaleString('en-IN');}
+
+  function draw(base,scen){
+    var cv=document.getElementById('chart'),x=cv.getContext('2d');
+    var W=cv.width,H=cv.height,pad=30,bottom=H-24;
+    x.clearRect(0,0,W,H);
+    x.strokeStyle='#E2E8E4';x.lineWidth=1;
+    for(var g=0;g<=4;g++){var yy=pad+(bottom-pad)*g/4;x.beginPath();x.moveTo(pad,yy);x.lineTo(W-10,yy);x.stroke();}
+    function curve(r,color,w){
+      x.strokeStyle=color;x.lineWidth=w;x.beginPath();
+      for(var m=0;m<=12;m++){
+        var act=Math.pow(r,m);
+        var px=pad+(W-10-pad)*m/12;
+        var py=bottom-(bottom-pad)*act;
+        m===0?x.moveTo(px,py):x.lineTo(px,py);
+      }
+      x.stroke();
+    }
+    curve(base.rEff,'#B9C6C0',2.5);
+    curve(scen.rEff,'#1E5B4F',3);
+    x.fillStyle='#6B7B75';x.font='11px sans-serif';
+    x.fillText('100%',2,pad+4); x.fillText('0%',8,bottom);
+    x.fillText('M0',pad-6,H-8); x.fillText('M12',W-34,H-8);
+  }
+
+  function render(){
+    var s=num('s')/100,a=num('a')/100,c=num('c')/100,p=P();
+    el.s&&(document.getElementById('vS').textContent=num('s')+'%');
+    document.getElementById('vA').textContent=num('a')+'%';
+    document.getElementById('vC').textContent=num('c')+'%';
+
+    var base=compute(0.15,0,0,p);          // baseline today (fixed lever positions)
+    var scen=compute(s,a,c,p);             // scenario from sliders
+
+    document.getElementById('cohort').textContent=cr(scen.cohort);
+    var d=scen.cohort-base.cohort;
+    document.getElementById('cohortDelta').textContent=(d>=0?'+':'−')+cr(Math.abs(d));
+
+    set('ret',(scen.rEff*100).toFixed(1)+'%','retD',(scen.rEff-base.rEff)*100,'pts');
+    set('life',scen.L.toFixed(1)+' mo','lifeD',scen.L-base.L,'mo');
+    document.getElementById('ltv').textContent=rupee(scen.ltv);
+    document.getElementById('ltvD').textContent=delta(scen.ltv-base.ltv,'₹');
+    set('orders',scen.orders.toFixed(1),'ordersD',scen.orders-base.orders,'');
+    document.getElementById('uplift').textContent='+'+Math.round((scen.orders/base.orders-1)*100)+'%';
+
+    draw(base,scen);
+  }
+  function set(id,txt,did,dv,unit){
+    document.getElementById(id).textContent=txt;
+    var e=document.getElementById(did);
+    e.textContent=(dv>=0?'+':'−')+Math.abs(dv).toFixed(unit==='pts'||unit==='mo'?1:1)+(unit?' '+unit:'');
+    e.className='delta '+(Math.abs(dv)<0.05?'flat':'up');
+  }
+  function delta(v,sym){return (v>=0?'+':'−')+sym+Math.abs(Math.round(v)).toLocaleString('en-IN');}
+
+  ids.forEach(function(i){el[i].addEventListener('input',render);});
+  render();
+})();
+</script>
+</body>
+</html>
